@@ -6,9 +6,10 @@ Konsep fiksi jaringan metro, kereta regional, dan bus untuk aglomerasi Yogyakart
 
 ## Isinya
 
-- 26 jalur rel, 325 stasiun, sekitar 1.054 km (339 km di antaranya rel aktif yang ditingkatkan)
+- 26 jalur rel, 327 stasiun, sekitar 1.041 km (338 km di antaranya rel aktif yang ditingkatkan)
 - Stasiun metro tiap 0,8–1,6 km
-- Jalur Lingkar Jogja mengikuti ring road
+- Jalur Lingkar Jogja mengikuti ring road, dan sekitar 88% trase metro mengikuti jalan utama
+- Jalur rel dan rute bus yang searah digambar sejajar, satu lajur per jalur
 - Trans Jogja: 21 rute yang sekarang berjalan, dibandingkan dengan usulan 18 rute untuk jumlah bus yang sama
 - 16 rute bus rancangan untuk Semarang dan Solo
 - Topografi: trase regional mengikuti kontur, profil elevasi tiap jalur, dan lapisan relief
