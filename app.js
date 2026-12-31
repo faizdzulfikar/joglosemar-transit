@@ -32,13 +32,14 @@ function prep(){
   N.lines.forEach((l,li)=>{L[l.id]=l;l.i=li;
     l.g=l.segs.map(s=>s.map(x=>({...x,o:x.o.map(v=>v/20),p:x.p.map(c=>P(c[0],c[1]))})));
     l.T=l.t[l.t.length-1]});
-  B.forEach(b=>{let x=0,y=0;const p=[];for(let i=0;i<b.p.length;i+=2)p.push(P(b.p[i]/1e5,b.p[i+1]/1e5));b.q=p;b.o=b.o.map(v=>v/20);const c=[0];for(let j=1;j<p.length;j++)c.push(c[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));b.c=c;b.L=c.at(-1);b.T=b.km/21*3600;b.hs=b.st.map(s=>[...along(b,s[1]*b.L),s[0]]);b.c1=b.w;
+  B.forEach((b,bi)=>{b.bi=bi;let x=0,y=0;const p=[];for(let i=0;i<b.p.length;i+=2)p.push(P(b.p[i]/1e5,b.p[i+1]/1e5));b.q=p;b.o=b.o.map(v=>v/20);b.sr=b.sr.map(v=>v/20);const c=[0];for(let j=1;j<p.length;j++)c.push(c[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));b.c=c;b.L=c.at(-1);b.T=b.km/21*3600;b.hs=b.st.map(s=>[...along(b,s[1]*b.L),s[0]]);b.c1=b.w;b.hs.forEach((h,j)=>{for(const k of b.near){const q=N.st[k];if(Math.hypot(q.p[0]-h[0],q.p[1]-h[1])<.03)(q.bh=q.bh||[]).push([bi,j])}});
     b.bb=[Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))]});
   lanes();
 }
-function along(b,D){let lo=1,hi=b.c.length-1;while(lo<hi){const m=lo+hi>>1;b.c[m]<D?lo=m+1:hi=m}const a=b.q[lo-1],z=b.q[lo],f=(D-b.c[lo-1])/((b.c[lo]-b.c[lo-1])||1);return[a[0]+(z[0]-a[0])*f,a[1]+(z[1]-a[1])*f,Math.atan2(z[1]-a[1],z[0]-a[0]),b.o[lo-1]+(b.o[lo]-b.o[lo-1])*f]}
+function along(b,D){let lo=1,hi=b.c.length-1;while(lo<hi){const m=lo+hi>>1;b.c[m]<D?lo=m+1:hi=m}const a=b.q[lo-1],z=b.q[lo],f=(D-b.c[lo-1])/((b.c[lo]-b.c[lo-1])||1);return[a[0]+(z[0]-a[0])*f,a[1]+(z[1]-a[1])*f,Math.atan2(z[1]-a[1],z[0]-a[0]),b.o[lo-1]+(b.o[lo]-b.o[lo-1])*f,b.sr[lo-1]+(b.sr[lo]-b.sr[lo-1])*f]}
 /* jarak antarlajur bus di layar, dan titik yang sudah digeser ke lajurnya */
-const bw=()=>Math.max(1.5,Math.min(5,W().s*.024)),toB=h=>{const p=toS(h),t=h[3]*bw();return[p[0]-Math.sin(h[2])*t,p[1]+Math.cos(h[2])*t]},bc=b=>b.c1;
+/* o = urutan lajur bus, r = berapa jalur rel yang harus dilompati dan ke sisi mana */
+const bw=()=>Math.max(1.5,Math.min(9,W().s*.024)),RL={kind:'metro'},bo=(o,r)=>o*bw()+r*(lw(RL)+1.2)/2+Math.max(-1,Math.min(1,r))*1.6,toB=h=>{const p=toS(h),t=bo(h[3],h[4]);return[p[0]-Math.sin(h[2])*t,p[1]+Math.cos(h[2])*t]},bc=b=>b.c1;
 /* --- jalan: petak 5 km per kelas --- */
 const RG=[0,1,2,3,4,9],GS=5;
 function prepRoads(J){RD=new Map;const nm=new Map;for(const r of J){const g=r[0]===5?4:r[0],p=[];let x=0,y=0;for(let i=2;i<r.length;i+=2){x+=r[i];y+=r[i+1];p.push(P(x/1e5,y/1e5))}
@@ -69,12 +70,12 @@ let bv='baru';const bs=b=>bv==='baru'?!b.lama:!b.usul;
 const busOn=()=>!diagram&&((lay.bus&&W().s>=12)||sel?.t==='bus');
 function drawBus(c){const s=W().s,S=sel?.t==='bus'?sel.id:-1,g=bw();c.lineJoin='round';c.lineCap='round';
   const inv=b=>{const a=toS([b.bb[0],b.bb[1]]),z=toS([b.bb[2],b.bb[3]]);return z[0]>-40&&a[0]<cw+40&&z[1]>-40&&a[1]<ch+40},halo=dark?'#0c1a22':'#fff',line=(b,w,col)=>{poly(c,b.scr);c.strokeStyle=col;c.lineWidth=w;c.stroke()};
-  const V_=lay.bus&&s>=12?B.filter((b,i)=>i!==S&&bs(b)&&inv(b)):[];for(const b of V_)b.scr=offs(b.q.map(q=>toS(q)),b.o,g);
-  c.globalAlpha=S>=0?.3:1;for(const b of V_)line(b,g+1.6,halo);for(const b of V_)line(b,g*.74,bc(b));c.globalAlpha=1;
+  const V_=lay.bus&&s>=12?B.filter((b,i)=>i!==S&&bs(b)&&inv(b)):[];for(const b of V_)b.scr=offs(b.q.map(q=>toS(q)),b.o.map((o,i)=>bo(o,b.sr[i])),1);
+  c.globalAlpha=S>=0?.3:1;for(const b of V_)line(b,g+1.6,halo);for(const b of V_)line(b,g*.84,bc(b));c.globalAlpha=1;
   const dot=(h,r,col)=>{const p=toB(h);if(p[0]<0||p[0]>cw||p[1]<0||p[1]>ch)return;c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=1.3;c.beginPath();c.arc(p[0],p[1],r,0,7);c.fill();c.stroke()};
-  if(s>=70&&S<0)for(const b of V_)for(const h of b.hs)dot(h,Math.min(3.4,g*.62),'#13242e');
-  if(S>=0){const b=B[S];b.scr=offs(b.q.map(q=>toS(q)),b.o,g);line(b,Math.max(7,g+4),halo);line(b,Math.max(4.4,g+1),bc(b));for(const h of b.hs)dot(h,4,'#13242e')}}
-function busLabels(c){if(sel?.t!=='bus')return;for(const h of B[sel.id].hs){const p=toB(h);if(W().s>16)label(c,h[4],p[0]+8,p[1]+4,{z:13})}}
+  if(s>=70&&S<0)for(const b of V_)for(const h of b.hs)dot(h,Math.max(1.7,g*.47),'#13242e');
+  if(S>=0){const b=B[S];b.scr=offs(b.q.map(q=>toS(q)),b.o.map((o,i)=>bo(o,b.sr[i])),1);line(b,Math.max(7,g+4),halo);line(b,Math.max(4.4,g+1),bc(b));for(const h of b.hs)dot(h,4,'#13242e')}}
+function busLabels(c){if(sel?.t!=='bus')return;for(const h of B[sel.id].hs){const p=toB(h);if(W().s>16)label(c,h[5],p[0]+8,p[1]+4,{z:13})}}
 /* jalur sejajar di diagram */
 function lanes(){
   const E=new Map,key=(a,b)=>{const u=a[0]+','+a[1],v=b[0]+','+b[1];return u<v?u+'|'+v:v+'|'+u};
@@ -101,7 +102,7 @@ function lanes(){
 /* --- gambar --- */
 function offs(pts,o,w=1){if(!o)return pts;const A=Array.isArray(o),r=[];for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1,t=(A?o[i]:o)*w;r.push([pts[i][0]-dy/n*t,pts[i][1]+dx/n*t])}return r}
 function poly(c,p){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]))}
-function lw(l){const s=W().s;if(diagram)return Math.max(1.6,s*.27);const b=Math.max(1.5,Math.min(6.5,1.1+Math.sqrt(s)*.52));return l.kind==='metro'?b*.95:b}
+function lw(l){const s=W().s;if(diagram)return Math.max(1.6,s*.27);const b=Math.max(1.5,Math.min(14,1.1+Math.sqrt(s)*.52));return l.kind==='metro'?b*.95:b}
 function stroke(c,pts,l,g,w,faint){
   c.globalAlpha=faint?.16:1;c.lineJoin='round';c.setLineDash([]);
   if(!faint){c.lineCap='butt';c.strokeStyle=diagram?cols.land:(dark?'#0c1a22':'#fff');c.lineWidth=w+Math.min(2.6,w*.7);poly(c,pts);c.stroke()}
@@ -138,12 +139,22 @@ function drawBase(){
   // stasiun
   const s=w.s;for(const k of SK){const q=N.st[k],p=toS(q.p);if(p[0]<-20||p[0]>cw+20||p[1]<-20||p[1]>ch+20)continue;const x=q.ls.filter(i=>i!=='X1').length>1,metro=q.ls.every(i=>L[i].kind==='metro');
     if(s<9&&metro&&!x)continue;if(q.mn&&s<14&&!H)continue;const on=!H||q.ls.some(i=>H.has(i)),r=(x?1.35:1)*Math.max(2,Math.min(6,1+Math.sqrt(s)*.42));c.globalAlpha=on?1:.25;
-    c.fillStyle=dark?'#e8f0ee':'#fff';c.strokeStyle=dark?'#0c1a22':x?'#13242e':L[q.ls[0]].c;c.lineWidth=x?2.2:1.8;c.beginPath();c.arc(p[0],p[1],r,0,7);c.fill();c.stroke();c.globalAlpha=1}
+    if(s<45){c.fillStyle=dark?'#e8f0ee':'#fff';c.strokeStyle=dark?'#0c1a22':x?'#13242e':L[q.ls[0]].c;c.lineWidth=x?2.2:1.8;c.beginPath();c.arc(p[0],p[1],r,0,7);c.fill();c.stroke();c.globalAlpha=1;continue}
+    // satu lingkaran per jalur di lajurnya, diikat bingkai bila bisa pindah jalur atau bus
+    const pt=[...q.ls].map(id=>{const l=L[id],i=l.st.indexOf(k),n=l.st.length-1;return{l,i,p:i<n?at(l,i,0):at(l,n-1,1)}});{const D=lw(pt[0].l)*1.12+4.2;let tight=false;for(const o of pt)for(const v of pt)if(o!==v&&Math.hypot(o.p[0]-v.p[0],o.p[1]-v.p[1])<D*.8)tight=true;
+      if(tight){const A=pt[0].p[2],nx=-Math.sin(A),ny=Math.cos(A),cx=pt.reduce((m,o)=>m+o.p[0],0)/pt.length,cy=pt.reduce((m,o)=>m+o.p[1],0)/pt.length;pt.forEach(o=>o.t=(o.p[0]-cx)*nx+(o.p[1]-cy)*ny);pt.sort((o,v)=>o.t-v.t);pt.forEach((o,j)=>{const t=(j-(pt.length-1)/2)*D;o.p=[cx+nx*t,cy+ny*t,A]})}}
+    const bh=busOn()&&s>=70&&sel?.t!=='bus'?(q.bh||[]).filter(h=>bs(B[h[0]])).map(h=>toB(B[h[0]].hs[h[1]])):[],al=[...pt.map(o=>o.p),...bh];
+    if(al.length>1){let u=al[0],v=al[0],m=0;for(const e of al)for(const f of al){const d=Math.hypot(e[0]-f[0],e[1]-f[1]);if(d>m){m=d;u=e;v=f}}const R=lw(pt[0].l)*.62+4;c.lineCap='round';c.lineJoin='round';const ln=[u,...(al.length>2?al.filter(e=>e!==u&&e!==v).sort((e,f)=>Math.hypot(e[0]-u[0],e[1]-u[1])-Math.hypot(f[0]-u[0],f[1]-u[1])):[]),[v[0]+.01,v[1]]];
+      c.strokeStyle=dark?'#9fb0b5':'#5f6d73';c.lineWidth=2*R+2.4;poly(c,ln);c.stroke();c.strokeStyle=dark?'#33454e':'#dfe4e4';c.lineWidth=2*R;poly(c,ln);c.stroke()}
+    for(const o of pt){const w_=lw(o.l),R=w_*.56+1.1;c.fillStyle=dark?'#e8f0ee':'#fff';c.strokeStyle=o.l.id==='X1'?'#16202c':o.l.c;c.lineWidth=Math.max(1.6,w_*.17);c.beginPath();c.arc(o.p[0],o.p[1],R,0,7);c.fill();c.stroke();
+      if(w_>=10){c.fillStyle='#13242e';c.textAlign='center';c.font=`800 ${(R*.78).toFixed(1)}px Overpass, sans-serif`;c.fillText(o.l.id,o.p[0],o.p[1]-R*.06);c.fillText(o.i+1,o.p[0],o.p[1]+R*.66);c.textAlign='left'}}
+    for(const e of bh){c.fillStyle='#fff';c.strokeStyle='#13242e';c.lineWidth=1.3;c.beginPath();c.arc(e[0],e[1],Math.max(1.7,bw()*.47),0,7);c.fill();c.stroke()}
+    q.lx=Math.max(...al.map(e=>e[0]))-p[0];c.globalAlpha=1}
   if(sel?.t==='st'){const p=toS(N.st[sel.id].p);c.strokeStyle=cols.acc;c.lineWidth=4;c.beginPath();c.arc(p[0],p[1],13,0,7);c.stroke();label(c,N.st[sel.id].n,p[0]+17,p[1]+5,{w:800,z:16,force:1})}
   if(lay.poi)for(const o of N.poi){const p=toS(P(o.ll[0],o.ll[1]));if(p[0]<0||p[0]>cw||p[1]<0||p[1]>ch)continue;c.fillStyle=o.t==='t'&&dark?'#fff':KC[o.t];c.strokeStyle=dark?'#0c1a22':'#fff';c.lineWidth=2;c.beginPath();c.rect(p[0]-5,p[1]-5,10,10);c.fill();c.stroke()}
   const pr=SK.map(k=>N.st[k]).map(q=>({q,r:(['yk','slo','smt'].includes(q.k)?100:0)+(H&&q.ls.some(i=>H.has(i))?50:0)+q.ls.length*4+(q.ls.some(i=>L[i].kind!=='metro')?6:0)})).sort((a,b)=>b.r-a.r);
   for(const {q,r}of pr){const p=toS(q.p);if(p[0]<-50||p[0]>cw||p[1]<0||p[1]>ch)continue;if(H&&!q.ls.some(i=>H.has(i)))continue;
-    if(s<14&&r<10&&!H)continue;if(q.mn&&s<(H?14:26))continue;if(s<6&&r<14&&!H)continue;const big=r>=100;label(c,q.n,p[0]+9,p[1]+5,{w:big?800:q.ls.length>1?700:600,z:big?17:q.ls.length>1?14.5:13.5})}
+    if(s<14&&r<10&&!H)continue;if(q.mn&&s<(H?14:26))continue;if(s<6&&r<14&&!H)continue;const big=r>=100;label(c,q.n,p[0]+9+(s>=45?Math.max(0,q.lx||0)+lw(L[q.ls[0]])*.4:0),p[1]+5,{w:big?800:q.ls.length>1?700:600,z:big?17:q.ls.length>1?14.5:13.5})}
   if(lay.poi)for(const o of N.poi){const p=toS(P(o.ll[0],o.ll[1]));label(c,o.n,p[0]+9,p[1]+5,{z:13,c:dark?'#cfe':KC[o.t]})}
   for(const [n,a,o]of HILL){const p=toS(P(o,a));label(c,n,p[0],p[1]+20,{a:'c',z:13.5,c:dark?'#a9bcbc':'#5c5638'})}
   busLabels(c);if(lay.jalan&&(!ras||bm==='sat'))roadNames(c);
@@ -264,7 +275,7 @@ function layUI(){const t=[['jalan','Jalan'],['bus','Rute bus'],['topo','Topograf
 $('bl').onclick=()=>{const h=$('lay').hidden;$('lay').hidden=!h;$('bl').setAttribute('aria-pressed',h);layUI()};
 $('lay').addEventListener('change',e=>{const t=e.target;if(t.name==='bm')bm=t.value;else{lay[t.dataset.l]=t.checked;if(t.dataset.l==='dens')autoD=false}dirty=true;credit();layUI()});
 $('play').onclick=()=>{run=!run;$('play').textContent=run?'Jeda':'Jalan';$('play').setAttribute('aria-label',run?'Jeda simulasi':'Jalankan simulasi')};$('spd').onchange=e=>spd=+e.target.value;
-function zoom(f,x=cw/2,y=ch/2){const v=W(),lo=diagram?3:2.5,hi=diagram?90:320,n=Math.max(lo,Math.min(hi,v.s*f));f=n/v.s;v.x+=(x-cw/2)*(1-1/f)/v.s;v.y+=(y-ch/2)*(1-1/f)/v.s;v.s=n;dirty=true}
+function zoom(f,x=cw/2,y=ch/2){const v=W(),lo=diagram?3:2.5,hi=diagram?90:640,n=Math.max(lo,Math.min(hi,v.s*f));f=n/v.s;v.x+=(x-cw/2)*(1-1/f)/v.s;v.y+=(y-ch/2)*(1-1/f)/v.s;v.s=n;dirty=true}
 $('zi').onclick=()=>zoom(1.6);$('zo').onclick=()=>zoom(1/1.6);
 over.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0018)),e.offsetX,e.offsetY)},{passive:false});
 over.addEventListener('keydown',e=>{const v=W(),d=60/v.s,k={ArrowLeft:[-d,0],ArrowRight:[d,0],ArrowUp:[0,-d],ArrowDown:[0,d]}[e.key];if(k){v.x+=k[0];v.y+=k[1];dirty=true;e.preventDefault()}else if(e.key==='+'||e.key==='=')zoom(1.4);else if(e.key==='-')zoom(1/1.4)});
@@ -279,7 +290,7 @@ function tap(x,y){const nr=(a,f)=>{let m=null,d=15;for(const q of a){const p=f(q
   if(t&&(!s||t.d<s.d-3)){train={...t.m[2]};sel=null;$('q').value='';if(W().s<14)W().s=14;return render()}
   if(s){train=null;sel={t:'st',id:s.m};$('q').value='';return render()}
   if(diagram){if(sel){sel=null;render()}return}
-  if(busOn()){let bi=-1,bd=7;B.forEach((b,i)=>{if(!bs(b))return;let a=toS(b.q[0]);for(let j=1;j<b.q.length;j++){const z=toS(b.q[j]),dx=z[0]-a[0],dy=z[1]-a[1],f=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*f-x,a[1]+dy*f-y);if(d<bd){bd=d;bi=i}a=z}});if(bi>=0){train=null;sel={t:'bus',id:bi};$('q').value='';return render()}}
+  if(busOn()){let bi=-1,bd=7;B.forEach((b,i)=>{if(!bs(b))return;const Q=b.scr||b.q.map(q=>toS(q));let a=Q[0];for(let j=1;j<Q.length;j++){const z=Q[j],dx=z[0]-a[0],dy=z[1]-a[1],f=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+dx*f-x,a[1]+dy*f-y);if(d<bd){bd=d;bi=i}a=z}});if(bi>=0){train=null;sel={t:'bus',id:bi};$('q').value='';return render()}}
   const w=W(),px=w.x+(x-cw/2)/w.s,py=w.y+(y-ch/2)/w.s;bx.setTransform(1,0,0,1,0,0);const i=V.findIndex(v=>bx.isPointInPath(v.path,px,py));train=null;sel=i<0?null:{t:'desa',id:i};$('q').value='';render()}
 const ro=new ResizeObserver(()=>{const r=$('view').getBoundingClientRect(),first=cw===1;cw=r.width;ch=r.height;dpr=Math.min(2,devicePixelRatio||1);for(const c of[base,over]){c.width=cw*dpr;c.height=ch*dpr}dirty=true;if(first&&N)region('all')});
 const mo=new MutationObserver(()=>{theme();layUI()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{theme();layUI()});
